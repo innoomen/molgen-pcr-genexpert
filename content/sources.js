@@ -1,0 +1,47 @@
+/* Источники и глоссарий. checked: что именно было прочитано при подготовке (22.12.2026). */
+window.SOURCES = {
+  ifu: { t: 'Cepheid. Xpert BCR-ABL Ultra, инструкция 302-0738, Rev. D, июнь 2026', u: 'https://cepheid.widen.net/s/wfgljnzf5k', checked: 'разделы 3–19' },
+  jean2024: { t: 'Jean J. et al. A Novel BCR::ABL1 Variant Detected with Multiple Testing Modalities. Case Rep Hematol, 2024. CC BY 4.0', u: 'https://doi.org/10.1155/2024/8486267', checked: 'полный текст' },
+  may2023: { t: 'May P.C. et al. FISH-negative BCR::ABL1-positive e19a2 chronic myeloid leukaemia. BMC Med Genomics, 2023. CC BY 4.0', u: 'https://doi.org/10.1186/s12920-023-01607-7', checked: 'полный текст' },
+  baccarani2019: { t: 'Baccarani M. et al. The proportion of different BCR-ABL1 transcript types in chronic myeloid leukemia. Leukemia, 2019', u: 'https://doi.org/10.1038/s41375-018-0341-4', checked: 'аннотация' },
+  cross2023: { t: 'Cross N.C.P. et al. European LeukemiaNet laboratory recommendations for the diagnosis and management of CML. Leukemia, 2023', u: 'https://doi.org/10.1038/s41375-023-02048-y', checked: 'аннотация' },
+  cross2015: { t: 'Cross N.C.P. et al. Laboratory recommendations for scoring deep molecular responses. Leukemia, 2015', u: 'https://doi.org/10.1038/leu.2015.29', checked: 'аннотация' },
+  eln2025: { t: 'Apperley J.F. et al. 2025 European LeukemiaNet recommendations for the management of CML. Leukemia, 2025', u: 'https://doi.org/10.1038/s41375-025-02664-w', checked: 'аннотация' },
+  gabert2003: { t: 'Gabert J. et al. Standardization of real-time quantitative RT-PCR of fusion gene transcripts (EAC). Leukemia, 2003', u: 'https://doi.org/10.1038/sj.leu.2403135', checked: 'аннотация' },
+  holland1991: { t: 'Holland P.M. et al. Detection of specific PCR product by the 5′→3′ exonuclease activity of Taq. PNAS, 1991', u: 'https://doi.org/10.1073/pnas.88.16.7276', checked: 'аннотация' },
+  miqe: { t: 'Bustin S.A. et al. The MIQE guidelines. Clin Chem, 2009', u: 'https://doi.org/10.1373/clinchem.2008.112797', checked: 'библиографическая запись' },
+  saiki1988: { t: 'Saiki R.K. et al. Primer-directed enzymatic amplification of DNA with a thermostable DNA polymerase. Science, 1988', u: 'https://doi.org/10.1126/science.2448875', checked: 'аннотация' },
+  mullis1986: { t: 'Mullis K. et al. Specific enzymatic amplification of DNA in vitro. Cold Spring Harb Symp Quant Biol, 1986', u: 'https://pubmed.ncbi.nlm.nih.gov/3472723/', checked: 'библиографическая запись' },
+  kwok1989: { t: 'Kwok S., Higuchi R. Avoiding false positives with PCR. Nature, 1989', u: 'https://doi.org/10.1038/339237a0', checked: 'аннотация' },
+  schrader2012: { t: 'Schrader C. et al. PCR inhibitors: occurrence, properties and removal. J Appl Microbiol, 2012', u: 'https://doi.org/10.1111/j.1365-2672.2012.05384.x', checked: 'аннотация' },
+  satoh2014: { t: 'Satoh Y. et al. Heparin-mediated inhibition of PCR in the accelerated phase of CML characterised by abundant basophilia. Eur J Haematol, 2014', u: 'https://doi.org/10.1111/ejh.12259', checked: 'только название: аннотации нет' }
+};
+
+window.GLOSSARY = {
+  pcr: ['ПЦР', 'Полимеразная цепная реакция. Многократное копирование выбранного участка ДНК с помощью термостабильной полимеразы и коротких праймеров.'],
+  primer: ['Праймер', 'Короткий одноцепочечный отрезок ДНК, комплементарный краю нужного участка. С него полимераза начинает новую цепь.'],
+  probe: ['Зонд', 'Меченый отрезок, который садится между праймерами. Светится, когда полимераза разрезает его во время копирования мишени.'],
+  taq: ['Taq-полимераза', 'Фермент из бактерии Thermus aquaticus. Достраивает цепь ДНК и не разрушается при нагревании до 95 °C.'],
+  cdna: ['кДНК', 'Комплементарная ДНК. Копия РНК, которую делает обратная транскриптаза.'],
+  rt: ['Обратная транскриптаза', 'Фермент, который строит ДНК по матрице РНК.'],
+  rtpcr: ['ОТ-ПЦР', 'ПЦР после обратной транскрипции: РНК переписывают в кДНК, затем копируют. Нужна для слитых транскриптов.'],
+  qpcr: ['ПЦР в реальном времени', 'Вариант ПЦР, в котором свечение измеряют на каждом цикле. Позволяет определить исходное количество мишени.'],
+  qual: ['Качественная ПЦР', 'Отвечает «да или нет» и по длине продукта помогает определить тип транскрипта.'],
+  ct: ['Ct (Cq)', 'Номер цикла, на котором сигнал впервые превысил порог. Чем больше мишени было в начале, тем меньше Ct.'],
+  control: ['Контрольный ген', 'Ген, который работает в каждой клетке пробы. Показывает, хватило ли материала, и служит знаменателем при расчёте. Для BCR::ABL1 часто берут ABL1.'],
+  is: ['Международная шкала, IS', 'Общая шкала для уровня BCR::ABL1 в процентах. Позволяет сравнивать результаты разных лабораторий.'],
+  mr: ['Молекулярный ответ, MR', 'Число десятикратных снижений от 100% IS. MR3 = 0,1%, MR4 = 0,01%.'],
+  mmr: ['Большой молекулярный ответ, MMR', 'Уровень BCR::ABL1 0,1% IS или ниже. Соответствует MR3.'],
+  fish: ['FISH', 'Флуоресцентная гибридизация in situ. Светящиеся зонды показывают положение генов на хромосомах или в ядре клетки.'],
+  exon: ['Экзон', 'Участок гена, который остаётся в зрелой мРНК.'],
+  intron: ['Интрон', 'Участок гена, который вырезается при созревании мРНК.'],
+  splicing: ['Сплайсинг', 'Вырезание интронов и сшивание экзонов при созревании РНК.'],
+  p210: ['p210', 'Белок BCR::ABL1 массой около 210 кДа. Получается из транскриптов e13a2 и e14a2, типичен для ХМЛ.'],
+  xpert: ['GeneXpert', 'Прибор, в котором очистка нуклеиновых кислот и ПЦР проходят внутри одноразового картриджа.'],
+  pcc: ['Probe Check', 'Проверка зондов перед ПЦР. Подтверждает, что реагенты растворились, а реакционная пробирка заполнена.'],
+  ntc: ['Контроль без матрицы, NTC', 'Пробирка со всеми реагентами, но без пробы. Сигнал в ней означает загрязнение.'],
+  contam: ['Загрязнение', 'Попадание в реакцию чужой ДНК, чаще всего продуктов прошлых ПЦР.'],
+  loq: ['LoQ и LoD', 'LoD — наименьший уровень, который тест уверенно обнаруживает. LoQ — граница диапазона, в котором тест даёт точное число.'],
+  tki: ['ТКИ', 'Ингибиторы тирозинкиназы. Препараты, которые блокируют белок BCR::ABL1.'],
+  bcrabl: ['BCR::ABL1', 'Слитый ген, который возникает при транслокации t(9;22). Кодирует постоянно включённую киназу, причину ХМЛ.']
+};
