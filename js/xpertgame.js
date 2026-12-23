@@ -1,7 +1,7 @@
 /* Пиксельная игра «GeneXpert». Тексты и протокол — в content/games.js (GAMES.xpert). Рисовалки PX — из js/pcrgame.js. */
 {
-window.CART = ['Картридж готов к запуску', 'Нуклеиновые кислоты отделяются от пробы и промываются', 'Элюирующий раствор смывает чистую РНК', 'Раствор растворяет сухие шарики: ферменты, праймеры, зонды', 'Probe Check: прибор проверяет, что зонды на месте и пробирка заполнена', 'Обратная транскрипция и ПЦР: прибор следит за BCR::ABL1 и ABL1'];
-window.gamePage = (k, el) => k == 'pcr' ? pcrGame(el) : xpertGame(el);
+window.CART = ['Картридж готов к запуску', 'Нуклеиновые кислоты отделяются от пробы и промываются', 'Элюирующий раствор смывает чистую РНК', 'Раствор с РНК растворяет сухие реагенты: ферменты, праймеры, зонды', 'Probe Check: прибор проверяет зонды и заполнение пробирки', 'Обратная транскрипция и ПЦР: прибор измеряет сигналы BCR::ABL1 и ABL1'];
+window.gamePage = (k, el) => ({ pcr: pcrGame, xpert: xpertGame, xtr: extractGame })[k](el);
 const { R, T, pip } = PX;
 const LIQ = { pk: '#e8a72c', blood: '#b3202a', lys: '#58b7dc', eth: '#cfe3ea', wash: '#7a4fb5', A: '#8f2a35', B: '#c9707a' };
 /* порядок подготовки пробы и метка ошибки, если шаг пропущен */
@@ -18,10 +18,13 @@ window.xpertGame = el => {
   let s, busy = false, obs = [];
 
   const home = () => { const r = P.games.xpert || {};
-    el.innerHTML = head + `<p class="main">${D.task}</p><ul><li><b>С подсказками.</b> Нужный предмет подсвечен, ошибиться игра не даст.</li><li><b>Самостоятельно.</b> Подсветки нет. Ошибку можно совершить, и вы увидите её в отчёте прибора.</li></ul><p>Около 10 минут. Результат игры не входит в процент за лекцию.</p><div class="row"><button class="btn go" data-m="0">Играть с подсказками</button><button class="btn" data-m="1">Играть самостоятельно</button></div><p style="margin-top:18px"><label><input type="checkbox" id="txt" ${STORE.d.txt ? 'checked' : ''}> Текстовая версия: кнопки вместо рисунка</label></p>${r.shift ? `<p>Последняя самостоятельная игра: ошибок ${r.shift.errs.length}, решение ${r.shift.ok ? 'верное' : 'неверное'}.</p>` : ''}<div class="box"><p class="sm">${D.note}</p></div>`;
+    el.innerHTML = head + `<p class="main">${D.task}</p><ul><li><b>С подсказками.</b> Нужный предмет подсвечен, ошибиться игра не даст.</li><li><b>Самостоятельно.</b> Подсветки нет. Ошибку можно совершить, и вы увидите её в отчёте прибора.</li></ul>${GEV.intro}<p>Около 10 минут. Результат игры не входит в процент за лекцию.</p><div class="row"><button class="btn go" data-m="0">Играть с подсказками</button><button class="btn" data-m="1">Играть самостоятельно</button></div><p style="margin-top:18px"><label><input type="checkbox" id="txt" ${STORE.d.txt ? 'checked' : ''}> Текстовая версия: кнопки вместо рисунка</label></p>${r.shift ? `<p>Последняя самостоятельная игра: ошибок ${r.shift.errs.length}, решение ${r.shift.ok ? 'верное' : 'неверное'}.</p>` : ''}<div class="box"><p class="sm">${D.note}</p></div>`;
     qa('[data-m]').forEach(b => b.onclick = () => begin(+b.dataset.m)); q('#txt').onchange = e => { STORE.d.txt = e.target.checked; STORE.save(); }; };
-  const begin = free => { s = { free, st: 'order', ord: PICK.map(() => shuffle([0, 1, 2])), hand: 0, load: null, i: 0, skip: new Set(), A: 0, B: 0, wash: 0, smp: 0, lid: 0, late: 0, j: 0, errs: new Set(), msg: '', variant: free ? D.variants[Math.floor(Math.random() * D.variants.length)] : D.variants[0] };
+  const begin = free => { s = { free, st: 'order', ord: PICK.map(() => shuffle([0, 1, 2])), hand: 0, load: null, i: 0, skip: new Set(), A: 0, B: 0, wash: 0, smp: 0, lid: 0, late: 0, j: 0, errs: new Set(), msg: '', variant: free ? D.variants[Math.floor(Math.random() * D.variants.length)] : D.variants[0], ev: GEV.pick(D.events), hap: [] };
     el.innerHTML = head + `<div class="px"><div class="pxs"><div class="pxv"></div><p class="pxm" aria-live="polite"></p></div><div class="pxp"></div></div><p class="noprint" style="margin-top:16px"><button class="btn" id="quit">Начать заново</button></p>`; q('#quit').onclick = () => { if (!busy) home(); }; draw(); scrollTo(0, 0); };
+
+  /* случайное событие в точке pos: warm, p1–p10 (перед шагом подготовки), cart, dx, in */
+  const at = pos => { const c = s.ev.find(x => x.at == pos && !x.on && !(x.e.id == 'busy' && s.errs.has('old'))); if (c) { GEV.start(s, c); s.msg = GEV.tip; } };
 
   /* ---------- сцены ---------- */
   const want = () => { if (s.free) return []; const t = s.st;
@@ -79,7 +82,7 @@ window.xpertGame = el => {
   /* ---------- протокол справа ---------- */
   const paper = (h, flip) => `<div class="paper ${flip ? 'flip' : ''}">${h}</div>`;
   const li = (t, c) => `<li class="${c}">${t}</li>`;
-  const panel = () => { const st = s.st, n = PICK.indexOf(st);
+  const panel = () => { const st = s.st, n = PICK.indexOf(st); if (st == 'ev') return GEV.panel(s.cur, s.free);
     if (n >= 0) return paper(`<h2>${D.picks[n].t}</h2>${D.picks[n].rule}`, 1);
     if (st == 'warm') return paper(`<h2>До начала</h2>${D.warm}`, 1);
     if (st == 'prep') return paper(`<h2>Подготовка крови</h2><ol class="pl tight">${D.protocol.map((t, i) => li(t, s.skip.has(i) ? '' : i < s.i ? 'ok' : i == s.i && !s.free ? 'now' : '')).join('')}</ol><div class="stick">${D.sticker}</div>`, !s.i && !s.hand);
@@ -87,17 +90,18 @@ window.xpertGame = el => {
     if (st == 'dx' || st == 'going') return paper(`<h2>Запуск</h2>${D.run}`, st == 'dx');
     if (st == 'in') return paper(`<h2>Внутри картриджа</h2><p>Этап ${s.j + 1} из 6</p><p><b>${CART[s.j]}.</b></p><p class="sm">Схема условная: расположение камер упрощено.</p><button class="btn go" id="nx">${s.j < 5 ? 'Дальше' : 'Дождаться результата'}</button>${s.j < 5 ? ' <button class="btn" id="sk">Пропустить</button>' : ''}`);
     return paper('<h2>Тест закончен</h2><p>Прибор сам рассчитал результат и составил отчёт.</p><button class="btn go" id="nx">Открыть отчёт</button>'); };
-  const TIP = { order: 'Какое направление подходит для Xpert BCR-ABL Ultra?', tube: 'Какую пробирку крови взять в работу?', cart0: 'Какой картридж взять?', warm: 'Кровь, реагенты и картридж только что достали из холодильника. Что дальше?', cart: 'Проба готова. Заполните картридж.', dx: 'Картридж заполнен и закрыт. Когда его поставить?', going: 'Прибор принял картридж.', in: 'Дальше всё происходит внутри закрытого картриджа.', wait: 'Отчёт готов.' };
+  const TIP = { order: 'Какое направление подходит для Xpert BCR-ABL Ultra?', tube: 'Какую пробирку крови взять в работу?', cart0: 'Какой картридж взять?', warm: 'Кровь, реагенты и картридж только что достали из холодильника. Что дальше?', cart: 'Проба готова. Заполните картридж.', dx: 'Картридж заполнен и закрыт. Когда его поставить?', going: 'Прибор принял картридж.', in: 'Дальше всё происходит внутри закрытого картриджа.', wait: 'Отчёт готов.', ev: GEV.tip };
   const tipNow = () => s.st == 'prep' ? s.free ? 'Подготовьте кровь по протоколу справа.' : (s.hand || s.i ? '' : 'Возьмите дозатор из штатива. ') + D.tips[s.i] : TIP[s.st];
 
   function draw(keep) { if (!el.isConnected || !s) return; obs = []; const st = s.st, foc = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.a : null;
     if (st == 'res') return results();
-    const svg = PICK.includes(st) ? pick() : st == 'warm' ? warm() : st == 'dx' || st == 'going' ? dx() : st == 'in' ? inside() : st == 'wait' ? cut('Прошло 2 часа', 'РНК выделена, ПЦР закончена.') : bench();
+    const svg = st == 'ev' ? GEV.scene(s.cur) : PICK.includes(st) ? pick() : st == 'warm' ? warm() : st == 'dx' || st == 'going' ? dx() : st == 'in' ? inside() : st == 'wait' ? cut('Прошло 2 часа', 'РНК выделена, ПЦР закончена.') : bench();
     q('.pxv').innerHTML = STORE.d.txt ? `<div class="pxt">${obs.map(o => `<button class="opt ${want().includes(o[0]) ? 'sel' : ''}" data-a="${o[0]}">${o[1]}</button>`).join('') || '<p>Продолжайте в протоколе.</p>'}</div>` : svg;
     q('.pxm').textContent = s.msg || tipNow(); s.msg = '';
     if (!keep) q('.pxp').innerHTML = panel();
     qa('[data-a]').forEach(o => { o.onclick = () => act(o.dataset.a); if (o.tagName == 'g') o.onkeydown = e => { if (e.key == 'Enter' || e.key == ' ') { e.preventDefault(); act(o.dataset.a); } }; });
     if (foc) { const f = q(`[data-a="${foc}"]`); if (f) f.focus({ preventScroll: true }); }
+    if (st == 'ev') GEV.bind(el, s, draw);
     const nx = q('#nx'), sk = q('#sk'); if (sk) sk.onclick = () => { s.st = 'wait'; draw(); };
     if (nx) { nx.onclick = () => { if (st == 'in' && s.j < 5) s.j++; else s.st = st == 'in' ? 'wait' : 'res'; draw(); }; nx.focus({ preventScroll: true }); } }
 
@@ -108,8 +112,8 @@ window.xpertGame = el => {
   const pour = async to => { await mv(to, -10); await mv(to, 4); tip(1); await mv(to, -10); };
   const newTip = async () => { await mv('bin', -4); tip(0); await wait(160); tip(1); };
   const no = () => say(s.free ? 'Сейчас это не сработает. Сверьтесь с протоколом справа.' : 'Сейчас другой шаг. ' + tipNow());
-  async function act(a) { if (busy) return; const st = s.st, pn = PICK.indexOf(st);
-    if (pn >= 0) { const it = D.picks[pn].items[+a[1]]; if (it.f) { if (!s.free) return say(it.fb + ' Выберите другой вариант.'); s.errs.add(it.f); } s.st = [...PICK, 'warm'][pn + 1]; return draw(); }
+  async function act(a) { if (busy || s.st == 'ev') return; const st = s.st, pn = PICK.indexOf(st);
+    if (pn >= 0) { const it = D.picks[pn].items[+a[1]]; if (it.f) { if (!s.free) return say(it.fb + ' Выберите другой вариант.'); s.errs.add(it.f); } s.st = [...PICK, 'warm'][pn + 1]; if (s.st == 'warm') at('warm'); return draw(); }
     if (st == 'warm') { if (a == 'cold') { if (!s.free) return say('Рано. Всё должно согреться до комнатной температуры, 20–30 °C.'); s.errs.add('coldstart'); } s.st = 'prep'; s.msg = (a == 'cold' ? 'Работаем с холодными реагентами. ' : 'Прошло 20 минут, всё комнатной температуры. ') + tipNow(); return draw(); }
     if (a == 'stand') { if (s.load) return say('В носике жидкость. Сначала внесите её в картридж.'); s.hand = !s.hand; return say(s.hand ? 'Дозатор в руке, объём выставляется сам.' + (s.free ? '' : ' ' + tipNow()) : 'Дозатор в штативе.'); }
     busy = true; try {
@@ -125,22 +129,22 @@ window.xpertGame = el => {
         if (a == 'vor') { s.spin = s.i < 6 ? 'A' : 'B'; say(`Пробирка ${s.spin == 'A' ? 1 : 2} на вортексе.`); await wait(600); const g = q('.shk'); if (g) g.classList.add('on'); await wait(1800); if (g) g.classList.remove('on'); await wait(600); s.spin = 0; }
         else if (a == 'inv') await wait(200);
         else { const dst = a == 'A' || s.i > 6 ? 'B' : 'A'; await mv(a, -10); await mv(a, 6); tip(1, LIQ[a]); await wait(120); await pour(dst); s[dst] += { pk: 2, blood: 15, lys: 9, A: 5, eth: 9 }[a]; if (a == 'A') s.A -= 5; await newTip(); }
-        s.msg = D.done[s.i]; s.i++; if (s.i == SEQ.length) { s.st = 'cart'; s.msg += ' ' + TIP.cart; } else if (!s.free) s.msg += ' ' + D.tips[s.i]; return draw(); }
+        s.msg = D.done[s.i]; s.i++; if (s.i == SEQ.length) { s.st = 'cart'; s.msg += ' ' + TIP.cart; at('cart'); } else { if (!s.free) s.msg += ' ' + D.tips[s.i]; at('p' + s.i); } return draw(); }
       if (st == 'cart') {
         if (a == 'wash' || a == 'B') { if (!s.hand) return say('Сначала возьмите дозатор: кликните по штативу.'); if (s.load) return say('Носик занят. Сначала внесите жидкость в картридж.'); if (a == 'wash' ? s.wash : s.smp) return say('Это уже внесено в картридж.'); await mv(a, -10); await mv(a, 6); s.load = a; s.msg = a == 'wash' ? 'Набран весь промывочный реагент. Выберите отверстие.' : 'Набрана вся подготовленная проба. Выберите отверстие.'; return draw(true); }
         if (a == 'small' || a == 'big') { if (!s.load) return say('Носик пуст. Сначала наберите жидкость.'); const w = s.load == 'wash', right = w ? 'small' : 'big';
           if (a != right) { if (!s.free) return say(w ? 'Промывочный реагент вносят в малое отверстие.' : 'Пробу вносят в большое отверстие.'); s.errs.add('wrong'); }
           await pour(a); s[a] = LIQ[s.load]; s[w ? 'wash' : 'smp'] = 1; s.load = null; await newTip(); s.msg = w ? 'Промывочный реагент внесён.' : 'Проба внесена.'; if (s.wash && s.smp) s.msg += ' Закройте крышку.'; return draw(); }
-        if (a == 'lid') { if (!s.wash || !s.smp) return say('Рано закрывать: внесены не обе жидкости.'); s.lid = 1; s.hand = 0; s.msg = 'Крышка защёлкнулась. Картридж не встряхиваем.'; draw(); await wait(1200); s.st = 'dx'; return draw(); }
+        if (a == 'lid') { if (!s.wash || !s.smp) return say('Рано закрывать: внесены не обе жидкости.'); s.lid = 1; s.hand = 0; s.msg = 'Крышка защёлкнулась. Картридж не встряхиваем.'; draw(); await wait(1200); s.st = 'dx'; at('dx'); return draw(); }
         return no(); }
       if (st == 'dx') { if (a == 'clock') { if (!s.free) return say('Нельзя: после внесения пробы тест нужно запустить в течение часа.'); if (s.late) return say('Три часа уже прошли. Поставьте картридж.'); s.late = 1; s.errs.add('late'); return say('Прошло 3 часа. Поставьте картридж.'); }
-        s.st = 'going'; draw(); await wait(1200); s.st = 'in'; return draw(); }
+        s.st = 'going'; draw(); await wait(1200); s.st = 'in'; at('in'); return draw(); }
     } finally { busy = false; } }
 
   /* ---------- отчёт ---------- */
   const report = () => { const has = (...f) => f.some(x => s.errs.has(x)); let r;
-    if (has('expired', 'dropped', 'wrong')) r = ['ERROR', 'нет данных', 'нет данных', has('wrong') ? 'тест остановлен' : 'FAIL'];
-    else if (has('heparin', 'old', 'low', 'late', 'coldstart', 'pk', 'mix', 'lys', 'eth')) r = ['INVALID [Insufficient ABL transcript]', '0', '21,4 (FAIL)', 'PASS'];
+    if (has('expired', 'dropped', 'wrong', 'ev_shake', 'ev_door')) r = ['ERROR', 'нет данных', 'нет данных', has('wrong', 'ev_door') ? 'тест остановлен' : 'FAIL'];
+    else if (has('heparin', 'old', 'low', 'late', 'coldstart', 'pk', 'mix', 'lys', 'eth', 'ev_cap', 'ev_busy')) r = ['INVALID [Insufficient ABL transcript]', '0', '21,4 (FAIL)', 'PASS'];
     else if (has('diag', 'rare')) r = ['NEGATIVE [Sufficient ABL transcript]', '0', '13,3 (PASS)', 'PASS'];
     else r = { pos: ['POSITIVE [0.012% (IS) and MR3.92]', '28,6', '15,2 (PASS)', 'PASS'], neg: ['NEGATIVE [Sufficient ABL transcript]', '0', '13,3 (PASS)', 'PASS'], inv: ['INVALID [Insufficient ABL transcript]', '0', '18,6 (FAIL)', 'PASS'] }[s.variant.id];
     return `<div class="mon"><div class="rep" style="border:0;margin:0"><h3 style="margin-top:0">Xpert BCR-ABL Ultra</h3><dl><dt>Направление</dt><dd>${has('diag') ? 'Лейкоцитоз, подозрение на ХМЛ' : has('rare') ? 'ХМЛ, e19a2, контроль терапии' : 'ХМЛ, e14a2, 6 месяцев ТКИ'}</dd><dt>Результат</dt><dd>${r[0]}</dd><dt>Ct BCR-ABL</dt><dd>${r[1]}</dd><dt>Ct ABL</dt><dd>${r[2]}</dd><dt>Probe Check</dt><dd>${r[3]}</dd></dl></div></div>`; };
@@ -148,7 +152,7 @@ window.xpertGame = el => {
     q('.px').outerHTML = `<div class="pxr"><h2 tabindex="-1" id="rh" style="margin-top:0">Отчёт прибора</h2><p>Это сообщение прибора, а не заключение лаборатории.</p>${report()}<div id="ask"></div></div>`; q('#rh').focus({ preventScroll: true }); scrollTo(0, 0);
     const ask = q('#ask'); ask.innerHTML = `<p class="qh" style="margin-top:24px">${D.readq}</p>${Object.entries(D.decisions).map(([k, t]) => `<button class="opt" data-d="${k}">${t}</button>`).join('')}`;
     qa('[data-d]').forEach(b => b.onclick = () => { const d = b.dataset.d, ok = d == need, G = P.games.xpert = P.games.xpert || {}; if (s.free) G.shift = { errs: [...s.errs], dec: d, ok, ts: Date.now() }; else G.train = 1; STORE.save();
-      ask.innerHTML = `<h2 tabindex="-1" id="dh">${ok ? 'Решение верное' : 'Решение неверное'}</h2>${ok ? '' : `<p>Верно было бы: <b>${D.decisions[need]}</b>.</p>`}${s.errs.size ? [...s.errs].map(e => `<div class="box clin"><h3>${D.errors[e].t}</h3><p>${D.errors[e].c}</p></div>`).join('') : `<div class="box"><h3>Как это прочитать</h3><p>${s.variant.c}</p></div>`}<div class="row"><button class="btn go" id="ag">${s.free ? 'Сыграть ещё раз' : 'Теперь самостоятельно'}</button><a class="btn" href="#/lecture">К лекции</a></div>`; q('#dh').focus({ preventScroll: true }); q('#ag').onclick = () => begin(1); }); }
+      ask.innerHTML = `<h2 tabindex="-1" id="dh">${ok ? 'Решение верное' : 'Решение неверное'}</h2>${ok ? '' : `<p>Верно было бы: <b>${D.decisions[need]}</b>.</p>`}${s.errs.size ? [...s.errs].map(e => `<div class="box clin"><h3>${D.errors[e].t}</h3><p>${D.errors[e].c}</p></div>`).join('') : ''}${ns.some(x => x != 'ok') ? '' : `<div class="box"><h3>Как это прочитать</h3><p>${s.variant.c}</p></div>`}${GEV.recap(s)}<div class="row"><button class="btn go" id="ag">${s.free ? 'Сыграть ещё раз' : 'Теперь самостоятельно'}</button><a class="btn" href="#/lecture">К лекции</a></div>`; q('#dh').focus({ preventScroll: true }); q('#ag').onclick = () => begin(1); }); }
   home();
 };
 }
