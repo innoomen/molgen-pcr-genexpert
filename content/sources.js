@@ -12,12 +12,15 @@ window.SOURCES = {
   miqe: { t: 'Bustin S.A. et al. The MIQE guidelines. Clin Chem, 2009', u: 'https://doi.org/10.1373/clinchem.2008.112797', checked: 'библиографическая запись' },
   saiki1988: { t: 'Saiki R.K. et al. Primer-directed enzymatic amplification of DNA with a thermostable DNA polymerase. Science, 1988', u: 'https://doi.org/10.1126/science.2448875', checked: 'аннотация' },
   mullis1986: { t: 'Mullis K. et al. Specific enzymatic amplification of DNA in vitro. Cold Spring Harb Symp Quant Biol, 1986', u: 'https://pubmed.ncbi.nlm.nih.gov/3472723/', checked: 'библиографическая запись' },
+  lorenz2012: { d: '23.12.2026', t: 'Lorenz T.C. Polymerase chain reaction: basic protocol plus troubleshooting and optimization strategies. J Vis Exp, 2012', u: 'https://doi.org/10.3791/3998', checked: 'разделы о составе смеси, ионах магния и калия' },
   kwok1989: { t: 'Kwok S., Higuchi R. Avoiding false positives with PCR. Nature, 1989', u: 'https://doi.org/10.1038/339237a0', checked: 'аннотация' },
   schrader2012: { t: 'Schrader C. et al. PCR inhibitors: occurrence, properties and removal. J Appl Microbiol, 2012', u: 'https://doi.org/10.1111/j.1365-2672.2012.05384.x', checked: 'аннотация' },
   satoh2014: { t: 'Satoh Y. et al. Heparin-mediated inhibition of PCR in the accelerated phase of CML characterised by abundant basophilia. Eur J Haematol, 2014', u: 'https://doi.org/10.1111/ejh.12259', checked: 'только название: аннотации нет' }
 };
 
 window.GLOSSARY = {
+  mg: ['Ионы магния (Mg²⁺)', 'Компонент буфера, без которого полимераза не работает. Удерживают нуклеотид в её активном центре.'],
+  ends: ['5′- и 3′-концы', 'Два разных конца цепи ДНК. На 5′-конце фосфатная группа, на 3′-конце – гидроксильная (OH). Новая цепь растёт только с 3′-конца.'],
   pcr: ['ПЦР', 'Полимеразная цепная реакция. Метод многократного копирования (амплификации) выбранного участка ДНК с помощью термостабильной ДНК-полимеразы и праймеров.'],
   primer: ['Праймер', 'Синтетический одноцепочечный олигонуклеотид, комплементарный границе копируемого участка. От праймера полимераза начинает синтез новой цепи.'],
   probe: ['Зонд', 'Короткий меченый фрагмент ДНК, комплементарный участку между праймерами. Даёт флуоресцентный сигнал после расщепления полимеразой.'],
