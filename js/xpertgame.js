@@ -1,7 +1,7 @@
 /* Пиксельная игра «GeneXpert». Тексты и протокол — в content/games.js (GAMES.xpert). Рисовалки PX — из js/pcrgame.js. */
 {
 window.CART = ['Картридж готов к запуску', 'Нуклеиновые кислоты отделяются от пробы и промываются', 'Элюирующий раствор смывает чистую РНК', 'Раствор с РНК растворяет сухие реагенты: ферменты, праймеры, зонды', 'Probe Check: прибор проверяет зонды и заполнение пробирки', 'Обратная транскрипция и ПЦР: прибор измеряет сигналы BCR::ABL1 и ABL1'];
-window.gamePage = (k, el) => ({ pcr: pcrGame, xpert: xpertGame, xtr: extractGame, seq: seqGame })[k](el);
+window.gamePage = (k, el) => ({ pcr: pcrGame, xpert: xpertGame, xtr: extractGame, seq: seqGame, gene: geneGame })[k](el);
 const { R, T, pip } = PX;
 const LIQ = { pk: '#e8a72c', blood: '#b3202a', lys: '#58b7dc', eth: '#cfe3ea', wash: '#7a4fb5', A: '#8f2a35', B: '#c9707a' };
 /* порядок подготовки пробы и метка ошибки, если шаг пропущен */
