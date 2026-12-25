@@ -12,6 +12,11 @@ Object.assign(SOURCES, {
   hart2024: { d: '23.12.2026', t: 'Hart R.K. et al. HGVS Nomenclature 2024: improvements to community engagement, usability, and computability. Genome Med, 2024', u: 'https://doi.org/10.1186/s13073-024-01421-5', checked: 'аннотация' },
   li2017: { d: '23.12.2026', t: 'Li M.M. et al. Standards and guidelines for the interpretation and reporting of sequence variants in cancer (AMP, ASCO, CAP). J Mol Diagn, 2017', u: 'https://doi.org/10.1016/j.jmoldx.2016.10.002', checked: 'аннотация' },
   jentzsch2022: { d: '23.12.2026', t: 'Jentzsch M. et al. Prognostic impact of the AML ELN2022 risk classification in patients undergoing allogeneic stem cell transplantation. Blood Cancer J, 2022', u: 'https://doi.org/10.1038/s41408-022-00764-9', checked: 'изложение критериев ELN 2022 во введении; сами рекомендации ELN 2022 не открылись' },
+  dohner2027: { d: '25.12.2026', t: 'Döhner H. et al. 2027 ELN recommendations for the diagnosis and management of acute myeloid leukemia in adults. Blood, 2026', u: 'https://doi.org/10.1182/blood.2026036780', checked: 'реферат; содержание классификации – по обзору OncoDaily от 24.12.2026, полный текст не открылся' },
+  staudt2018: { d: '25.12.2026', t: 'Staudt D. et al. Targeting oncogenic signaling in mutant FLT3 acute myeloid leukemia: the path to least resistance. Int J Mol Sci, 2018', u: 'https://doi.org/10.3390/ijms19103198', checked: 'разделы о мутациях FLT3 и ингибиторах' },
+  smith2015: { d: '25.12.2026', t: 'Smith C.C. et al. FLT3 D835 mutations confer differential resistance to type II FLT3 inhibitors. Leukemia, 2015', u: 'https://doi.org/10.1038/leu.2015.165', checked: 'аннотация' },
+  arora2025: { d: '25.12.2026', t: 'Arora S. et al. Outcomes of patients with newly diagnosed acute myeloid leukemia with FLT3-tyrosine kinase domain mutations. Cancer, 2025', u: 'https://doi.org/10.1002/cncr.70032', checked: 'аннотация, введение и результаты' },
+  alotaibi2021: { d: '25.12.2026', t: 'Alotaibi A.S. et al. Patterns of resistance differ in patients with acute myeloid leukemia treated with type I versus type II FLT3 inhibitors. Blood Cancer Discov, 2021', u: 'https://doi.org/10.1158/2643-3230.bcd-20-0143', checked: 'аннотация' },
   garcia2024: { d: '23.12.2026', t: 'García-Álvarez M. et al. Single-cell DNA sequencing and immunophenotypic profiling to track clonal evolution in an acute myeloid leukemia patient. Biomedicines, 2024. CC BY 4.0', u: 'https://doi.org/10.3390/biomedicines12010066', checked: 'полный текст' }
 });
 
@@ -44,6 +49,11 @@ Object.assign(GLOSSARY, {
   tp53: ['TP53', 'Ген белка p53, который останавливает деление клетки с повреждённой ДНК или запускает её гибель.'],
   flt3: ['FLT3', 'Ген рецептора, который передаёт клетке сигнал к делению. Мишень для ингибиторов FLT3.'],
   itd: ['ITD', 'Внутренняя тандемная дупликация: удвоенный участок гена, расположенный рядом с исходным.'],
+  tkd: ['TKD', 'Тирозинкиназный домен: часть рецептора внутри клетки, которая передаёт сигнал дальше. Так же называют мутации этого участка, например FLT3-TKD.'],
+  missense: ['Миссенс-мутация', 'Замена нуклеотида, из-за которой в белке одна аминокислота заменена другой.'],
+  nonsense: ['Нонсенс-мутация', 'Замена нуклеотида, из-за которой вместо аминокислоты возникает стоп-кодон.'],
+  frameshift: ['Сдвиг рамки считывания (fs)', 'Утрата или вставка нуклеотидов в количестве, не кратном трём. Все следующие триплеты читаются иначе.'],
+  subclone: ['Субклон', 'Часть опухолевых клеток с дополнительной мутацией, которой нет у остальных.'],
   clone: ['Клон', 'Группа клеток, которые произошли от одной клетки и имеют общие изменения ДНК.']
 });
 
@@ -58,7 +68,7 @@ L5.CASE = {
       e: 'Варианты DNMT3A и NPM1 с долей около 45–48% находятся в большинстве клеток пробы. У FLT3-ITD доля в 10 раз ниже, значит, её несёт только малый клон.' },
     { h: 'Группа риска', t: '<p>Лечение начали в 2020 году, когда действовала классификация ELN 2017. Анализ длины фрагментов показал низкое аллельное отношение FLT3-ITD – 0,07. Вместе с мутацией NPM1 это соответствовало благоприятной группе риска.</p>',
       q: 'К какой группе этого пациента отнесли бы по ELN 2022?', a: ['К промежуточной', 'К благоприятной', 'К неблагоприятной', 'Группу определить нельзя'],
-      e: 'По ELN 2022 все пациенты с FLT3-ITD относятся к промежуточной группе. Аллельное отношение и мутация NPM1 больше не учитываются.' },
+      e: 'По ELN 2022 FLT3-ITD относят к промежуточной группе независимо от аллельного отношения и мутации NPM1, если нет неблагоприятных генетических изменений. У этого пациента кариотип нормальный, мутации TP53 не указаны.' },
     { h: 'Терапия и ремиссия', t: '<p>Пациент получил индукцию (идарубицин, цитарабин) с ингибитором FLT3 мидостаурином, затем два курса цитарабина с мидостаурином. Достигнута полная ремиссия.</p><p>После второго курса FLT3-ITD не обнаружена анализом длины фрагментов. Но число копий мутантного NPM1 увеличилось с 1528 до 4586.</p>',
       q: 'Можно ли по этому анализу считать клон с FLT3-ITD исчезнувшим?', a: ['Нет, он мог остаться ниже предела метода', 'Да, анализ доказывает отсутствие клона', 'Да, при ремиссии клоны всегда исчезают', 'Нет, потому что мутация наследственная'],
       e: 'Отрицательный результат означает, что мутация не найдена выше предела обнаружения. Рост NPM1 показывает, что опухолевые клетки остались.' },
